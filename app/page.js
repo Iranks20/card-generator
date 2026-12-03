@@ -27,8 +27,8 @@ function nameFontFamily() {
     return custom ? `"${custom}", ${NAME_FONT_FALLBACK}` : NAME_FONT_FALLBACK;
 }
 
-/** Gold matched to the “Nakasagga Judith” script. Slightly lighter than the ink median so bold type reads the same gold. */
-const GUEST_NAME_COLOR = "#B08A55";
+/** Antique gold shared by “GRADUATION CELEBRATION” and “Nakasagga Judith”. */
+const GUEST_NAME_COLOR = "#A08A66";
 
 function drawCardOverlay(ctx, image, guestName) {
     const w = image.naturalWidth;
