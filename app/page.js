@@ -16,8 +16,8 @@ const LAYOUT = {
 
 const SERIF_STACK = "Georgia, 'Times New Roman', serif";
 
-/** Deep antique gold, darker than the script titles so it stays readable on the cream. */
-const GUEST_NAME_COLOR = "#6A4E1C";
+/** Gold matched to the “Nakasagga Judith” script. Slightly lighter than the ink median so bold type reads the same gold. */
+const GUEST_NAME_COLOR = "#B08A55";
 
 function drawCardOverlay(ctx, image, guestName) {
     const w = image.naturalWidth;
