@@ -14,7 +14,18 @@ const LAYOUT = {
     nameMaxWidthRatio: 0.54,
 };
 
-const SERIF_STACK = "Georgia, 'Times New Roman', serif";
+/** Playfair matches the invitation serif. Georgia is only a fallback before the font loads. */
+const NAME_FONT_FALLBACK = 'Georgia, "Times New Roman", serif';
+
+function playfairFamily() {
+    const raw = getComputedStyle(document.body).getPropertyValue("--font-playfair");
+    return raw.split(",")[0].replace(/['"]/g, "").trim();
+}
+
+function nameFontFamily() {
+    const custom = playfairFamily();
+    return custom ? `"${custom}", ${NAME_FONT_FALLBACK}` : NAME_FONT_FALLBACK;
+}
 
 /** Gold matched to the “Nakasagga Judith” script. Slightly lighter than the ink median so bold type reads the same gold. */
 const GUEST_NAME_COLOR = "#B08A55";
@@ -44,7 +55,7 @@ function drawCardOverlay(ctx, image, guestName) {
     }
 
     const setNameFont = (size) => {
-        ctx.font = `bold ${size}px ${SERIF_STACK}`;
+        ctx.font = `500 ${size}px ${nameFontFamily()}`;
     };
     setNameFont(nameSize);
     while (nameSize > 11 && ctx.measureText(sanitizedName).width > nameMaxW) {
@@ -85,13 +96,25 @@ export default function Home() {
         img.src = cardSrc;
     }, [cardSrc]);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         if (!previewReady) return;
         const img = baseImageRef.current;
         if (!img?.complete) return;
 
         setLoading(true);
+        const sampleSize = Math.round(img.naturalWidth * LAYOUT.nameFontRatio);
+        const family = playfairFamily();
+        if (family) {
+            try {
+                await Promise.race([
+                    document.fonts.load(`500 ${sampleSize}px "${family}"`),
+                    new Promise((resolve) => setTimeout(resolve, 2000)),
+                ]);
+            } catch {
+                // Canvas falls back to Georgia if Playfair cannot load.
+            }
+        }
         const canvas = canvasRef.current;
         if (!canvas) {
             setLoading(false);
