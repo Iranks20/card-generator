@@ -2,26 +2,27 @@
 
 import React, { useState, useRef, useEffect } from "react";
 
-const CARD_ASSET = "/nyama.jpeg";
+const CARD_ASSET = "/grad-card-inivation.jpeg";
 
-/** Layout ratios tuned for `public/nyama.jpeg` (1080×1326, portrait). */
+/** Layout ratios tuned for `public/grad-card-inivation.jpeg` (772×1080). */
 const LAYOUT = {
-    /** Centered on the dotted line in the white header box. */
+    /** Name sits in the gap above the dotted line, under “warmly invite you,”. */
     nameXRatio: 0.5,
-    nameYRatio: 0.232,
-    nameFontRatio: 0.038,
-    textMaxWidthRatio: 0.88,
+    nameYRatio: 0.394,
+    nameFontRatio: 0.048,
+    /** Stay inside the balloon border. */
+    nameMaxWidthRatio: 0.54,
 };
 
-const SANS_STACK = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
+const SERIF_STACK = "Georgia, 'Times New Roman', serif";
 
-/** Festival purple — matches the Kisoro Nyama branding and reads clearly on the white name box. */
-const GUEST_NAME_COLOR = "#5c1f7a";
+/** Deep antique gold, darker than the script titles so it stays readable on the cream. */
+const GUEST_NAME_COLOR = "#6A4E1C";
 
 function drawCardOverlay(ctx, image, guestName) {
     const w = image.naturalWidth;
     const h = image.naturalHeight;
-    const maxW = w * LAYOUT.textMaxWidthRatio;
+    const nameMaxW = w * LAYOUT.nameMaxWidthRatio;
 
     ctx.clearRect(0, 0, w, h);
     ctx.drawImage(image, 0, 0);
@@ -32,11 +33,21 @@ function drawCardOverlay(ctx, image, guestName) {
     ctx.textBaseline = "middle";
 
     let nameSize = Math.round(w * LAYOUT.nameFontRatio);
+    const charCount = sanitizedName.length;
+    const wordCount = sanitizedName.split(/\s+/).filter(Boolean).length;
+
+    if (charCount > 16) {
+        nameSize = Math.round(nameSize * Math.max(0.55, 1 - (charCount - 16) * 0.02));
+    }
+    if (wordCount > 3) {
+        nameSize = Math.round(nameSize * Math.max(0.7, 1 - (wordCount - 3) * 0.08));
+    }
+
     const setNameFont = (size) => {
-        ctx.font = `bold ${size}px ${SANS_STACK}`;
+        ctx.font = `bold ${size}px ${SERIF_STACK}`;
     };
     setNameFont(nameSize);
-    while (nameSize > 12 && ctx.measureText(sanitizedName).width > maxW) {
+    while (nameSize > 11 && ctx.measureText(sanitizedName).width > nameMaxW) {
         nameSize -= 1;
         setNameFont(nameSize);
     }
@@ -125,36 +136,27 @@ export default function Home() {
 
     return (
         <div className="min-h-screen bg-gray-100 flex flex-col items-center py-10">
-            <nav className="bg-white shadow-md p-4 flex justify-between w-full max-w-5xl">
-                <div className="text-xl font-bold">Card Generator</div>
-                <div className="space-x-4">
-                    <button type="button" onClick={() => setImageURL(null)} className="text-blue-500 hover:underline">
-                        Home
-                    </button>
-                </div>
-            </nav>
-
             <div className="py-10 flex flex-col items-center w-full max-w-5xl px-4">
-                <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold text-center text-black">
-                    Kisoro Nyama Festival invitation
+                <h2 className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold text-center text-black">
+                    Nakasagga Judith graduation invitation
                 </h2>
                 <p className="mb-6 sm:mb-8 md:mb-10 text-sm sm:text-base md:text-lg lg:text-xl text-gray-700 text-center">
-                    Enter the guest name to generate the festival invitation card.
+                    The Ssekandis invite you to celebrate their daughter&apos;s graduation on Saturday, 12th December
+                    at Roots Restaurant, Nakasero, at 1:00 PM. Enter the guest name to generate a personal invitation.
                 </p>
                 <div className="flex flex-wrap justify-center gap-10 w-full">
                     <div className="bg-white shadow-md rounded-lg p-5 w-full md:w-1/2 flex flex-col items-center">
-                        <h2 className="text-2xl font-semibold mb-3">Generate your card</h2>
                         <form onSubmit={handleSubmit} className="w-full space-y-4">
                             <div>
                                 <label htmlFor="guestName" className="block text-sm font-medium text-gray-700 mb-1">
-                                    Name (invitee)
+                                    Name of the person to invite
                                 </label>
                                 <input
                                     id="guestName"
                                     type="text"
                                     value={guestName}
                                     onChange={(e) => setGuestName(e.target.value)}
-                                    placeholder="e.g. Moses Magezi"
+                                    placeholder="e.g. Mr. Gonzaga Ssekandi"
                                     required
                                     className="w-full p-3 border border-gray-300 rounded text-black bg-white placeholder-gray-500"
                                 />

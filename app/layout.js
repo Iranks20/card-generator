@@ -4,8 +4,9 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
-  title: "Kisoro Nyama Festival Invitation Generator",
-  description: "Generate Kisoro Nyama Festival 2026 invitation cards with a guest name",
+  title: "Nakasagga Judith Graduation Invitation",
+  description:
+    "Generate a personal invitation to Nakasagga Judith's graduation celebration at Roots Restaurant, Nakasero",
 };
 
 export default function RootLayout({ children }) {
