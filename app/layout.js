@@ -4,16 +4,16 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 const playfair = Playfair_Display({
-  weight: "500",
+  weight: "700",
   subsets: ["latin"],
   variable: "--font-playfair",
   display: "swap",
 });
 
 export const metadata = {
-  title: "Nakasagga Judith Graduation Invitation",
+  title: "King Ceasor University Christmas & New Year Card",
   description:
-    "Generate a personal invitation to Nakasagga Judith's graduation celebration at Roots Restaurant, Nakasero",
+    "Generate a personal Christmas and New Year 2027 card from King Ceasor University",
 };
 
 export default function RootLayout({ children }) {

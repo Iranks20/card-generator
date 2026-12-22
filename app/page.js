@@ -2,19 +2,19 @@
 
 import React, { useState, useRef, useEffect } from "react";
 
-const CARD_ASSET = "/grad-card-inivation.jpeg";
+const CARD_ASSET = "/kcu-happy-new-year.png";
 
-/** Layout ratios tuned for `public/grad-card-inivation.jpeg` (772×1080). */
+/** Layout ratios tuned for `public/kcu-happy-new-year.png`. */
 const LAYOUT = {
-    /** Name sits in the gap above the dotted line, under “warmly invite you,”. */
+    /** Centre of the gold plaque. */
     nameXRatio: 0.5,
-    nameYRatio: 0.394,
-    nameFontRatio: 0.048,
-    /** Stay inside the balloon border. */
-    nameMaxWidthRatio: 0.54,
+    nameYRatio: 0.465,
+    nameFontRatio: 0.062,
+    /** Stay inside the plaque, clear of its stepped corners. */
+    nameMaxWidthRatio: 0.5,
 };
 
-/** Playfair matches the invitation serif. Georgia is only a fallback before the font loads. */
+/** Playfair suits the card's serif headings. Georgia is only a fallback before the font loads. */
 const NAME_FONT_FALLBACK = 'Georgia, "Times New Roman", serif';
 
 function playfairFamily() {
@@ -27,8 +27,8 @@ function nameFontFamily() {
     return custom ? `"${custom}", ${NAME_FONT_FALLBACK}` : NAME_FONT_FALLBACK;
 }
 
-/** Antique gold shared by “GRADUATION CELEBRATION” and “Nakasagga Judith”. */
-const GUEST_NAME_COLOR = "#A08A66";
+/** Deep green of the card background, for contrast on the gold plaque. */
+const GUEST_NAME_COLOR = "#0A3D1F";
 
 function drawCardOverlay(ctx, image, guestName) {
     const w = image.naturalWidth;
@@ -41,21 +41,11 @@ function drawCardOverlay(ctx, image, guestName) {
     const sanitizedName = guestName.replace(/&/g, "and").trim();
 
     ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    ctx.textBaseline = "alphabetic";
 
     let nameSize = Math.round(w * LAYOUT.nameFontRatio);
-    const charCount = sanitizedName.length;
-    const wordCount = sanitizedName.split(/\s+/).filter(Boolean).length;
-
-    if (charCount > 16) {
-        nameSize = Math.round(nameSize * Math.max(0.55, 1 - (charCount - 16) * 0.02));
-    }
-    if (wordCount > 3) {
-        nameSize = Math.round(nameSize * Math.max(0.7, 1 - (wordCount - 3) * 0.08));
-    }
-
     const setNameFont = (size) => {
-        ctx.font = `500 ${size}px ${nameFontFamily()}`;
+        ctx.font = `700 ${size}px ${nameFontFamily()}`;
     };
     setNameFont(nameSize);
     while (nameSize > 11 && ctx.measureText(sanitizedName).width > nameMaxW) {
@@ -63,7 +53,9 @@ function drawCardOverlay(ctx, image, guestName) {
         setNameFont(nameSize);
     }
     ctx.fillStyle = GUEST_NAME_COLOR;
-    ctx.fillText(sanitizedName, w * LAYOUT.nameXRatio, h * LAYOUT.nameYRatio);
+    // Centre on cap height so names with and without descenders sit at the same level.
+    const capHeight = ctx.measureText("H").actualBoundingBoxAscent;
+    ctx.fillText(sanitizedName, w * LAYOUT.nameXRatio, h * LAYOUT.nameYRatio + capHeight / 2);
 }
 
 export default function Home() {
@@ -108,7 +100,7 @@ export default function Home() {
         if (family) {
             try {
                 await Promise.race([
-                    document.fonts.load(`500 ${sampleSize}px "${family}"`),
+                    document.fonts.load(`700 ${sampleSize}px "${family}"`),
                     new Promise((resolve) => setTimeout(resolve, 2000)),
                 ]);
             } catch {
@@ -161,25 +153,25 @@ export default function Home() {
         <div className="min-h-screen bg-gray-100 flex flex-col items-center py-10">
             <div className="py-10 flex flex-col items-center w-full max-w-5xl px-4">
                 <h2 className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold text-center text-black">
-                    Nakasagga Judith graduation invitation
+                    King Ceasor University Christmas &amp; New Year card
                 </h2>
                 <p className="mb-6 sm:mb-8 md:mb-10 text-sm sm:text-base md:text-lg lg:text-xl text-gray-700 text-center">
-                    The Ssekandis invite you to celebrate their daughter&apos;s graduation on Saturday, 12th December
-                    at Roots Restaurant, Nakasero, at 1:00 PM. Enter the guest name to generate a personal invitation.
+                    Wishing you a Merry Christmas and a prosperous New Year 2027. Enter the recipient&apos;s name to
+                    generate a personal card.
                 </p>
                 <div className="flex flex-wrap justify-center gap-10 w-full">
                     <div className="bg-white shadow-md rounded-lg p-5 w-full md:w-1/2 flex flex-col items-center">
                         <form onSubmit={handleSubmit} className="w-full space-y-4">
                             <div>
                                 <label htmlFor="guestName" className="block text-sm font-medium text-gray-700 mb-1">
-                                    Name of the person to invite
+                                    Name of the recipient
                                 </label>
                                 <input
                                     id="guestName"
                                     type="text"
                                     value={guestName}
                                     onChange={(e) => setGuestName(e.target.value)}
-                                    placeholder="e.g. Mr. Gonzaga Ssekandi"
+                                    placeholder="e.g. Mr. John Mukasa"
                                     required
                                     className="w-full p-3 border border-gray-300 rounded text-black bg-white placeholder-gray-500"
                                 />
